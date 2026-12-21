@@ -1,53 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import { SKIP } from "@/lib/matching";
+import { buildShareText, shareResult, type ShareResult } from "@/lib/share";
 
-interface ShareButtonProps {
-  guesses: string[];
-  /** Guess number that won the game, or null if unsolved. */
-  solvedOn: number | null;
-  puzzleNumber: number;
-  maxGuesses: number;
-  streak: number;
-}
-
-export default function ShareButton({
-  guesses,
-  solvedOn,
-  puzzleNumber,
-  maxGuesses,
-  streak,
-}: ShareButtonProps) {
+export default function ShareButton(props: ShareResult) {
   const [copied, setCopied] = useState(false);
 
-  const shareText = () => {
-    const grid = guesses
-      .map((g, i) => (solvedOn === i + 1 ? "🟩" : g === SKIP ? "⬛" : "🟥"))
-      .join("");
-    const remaining = "⬛".repeat(Math.max(maxGuesses - guesses.length, 0));
-    const score = solvedOn ? `${solvedOn}/${maxGuesses}` : `X/${maxGuesses}`;
-    const streakLine = streak > 1 ? `\n🔥 ${streak} day streak` : "";
-    return `📺 RetroTV #${puzzleNumber} ${score}\n${grid}${remaining}${streakLine}\nhttps://retrotv.fun`;
-  };
-
   const handleShare = async () => {
-    const text = shareText();
-
-    // Native share sheet on mobile; clipboard everywhere else.
-    if (typeof navigator.share === "function") {
-      try {
-        await navigator.share({ text });
-        return;
-      } catch {
-        /* dismissed or unsupported for this payload — fall through to copy */
-      }
-    }
-    try {
-      await navigator.clipboard.writeText(text);
+    const text = buildShareText(props);
+    const outcome = await shareResult(text);
+    if (outcome === "copied") {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
-    } catch {
+    } else if (outcome === "failed") {
       prompt("Copy your results:", text);
     }
   };

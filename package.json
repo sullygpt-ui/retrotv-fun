@@ -13,12 +13,29 @@
     "frames": "python3 scripts/fetch_frames.py",
     "rotation": "python3 scripts/build_rotation.py",
     "check:site": "python3 scripts/site_check.py",
-    "discover": "python3 scripts/discover_shows.py"
+    "discover": "python3 scripts/discover_shows.py",
+    "app:data": "vite-node scripts/build-app-data.ts",
+    "app:dev": "vite --config mobile/vite.config.ts",
+    "app:build": "npm run app:data && vite build --config mobile/vite.config.ts",
+    "app:icons": "vite-node scripts/build-app-icons.ts",
+    "app:sync": "npm run app:build && cap sync ios",
+    "app:open": "cap open ios"
   },
   "author": "Mike Sullivan",
   "license": "UNLICENSED",
   "type": "module",
   "dependencies": {
+    "@capacitor/app": "7.1.2",
+    "@capacitor/browser": "7.0.5",
+    "@capacitor/core": "7.6.11",
+    "@capacitor/filesystem": "7.1.9",
+    "@capacitor/haptics": "7.0.5",
+    "@capacitor/ios": "7.6.11",
+    "@capacitor/local-notifications": "7.0.7",
+    "@capacitor/preferences": "7.0.4",
+    "@capacitor/share": "7.0.4",
+    "@capacitor/splash-screen": "7.0.5",
+    "@capacitor/status-bar": "7.0.6",
     "@next/third-parties": "^16.5.3",
     "@tailwindcss/postcss": "^4.2.1",
     "@types/react": "^19.2.14",
@@ -34,9 +51,15 @@
     "typescript": "^5.9.3"
   },
   "devDependencies": {
+    "@capacitor/cli": "7.6.11",
+    "@tailwindcss/vite": "4.2.1",
     "@types/node": "^25.5.0",
+    "@vitejs/plugin-react": "5.2.0",
     "eslint": "^9.38.0",
     "eslint-config-next": "^16.1.6",
+    "sharp": "0.34.5",
+    "vite": "7.3.8",
+    "vite-node": "3.2.4",
     "vitest": "^3.2.4"
   },
   "private": true

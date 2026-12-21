@@ -9,3 +9,10 @@ out/
 next-env.d.ts
 .DS_Store
 __pycache__/
+
+# iOS app build output. The generated JSON under mobile/src/generated is
+# committed — the tests read it, and a change there means the rotation moved —
+# but the copied frames and the Vite bundle are rebuilt by `npm run app:build`.
+mobile/dist/
+mobile/public/frames/
+resources/.cache/

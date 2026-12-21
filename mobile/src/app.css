@@ -1,0 +1,162 @@
+/*
+ * App-only chrome on top of the site's stylesheet.
+ *
+ * globals.css is imported, not copied, so the cabinet, the CRT overlay and the
+ * amber palette stay in one place. Tailwind's class scanning starts from the
+ * file that imports it, so both source trees are declared below.
+ */
+@import "../../src/app/globals.css";
+
+@source "../../src/components";
+@source ".";
+
+/* Self-hosted so the game opens with no network at all. */
+@font-face {
+  font-family: "Press Start 2P";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/press-start-2p-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "VT323";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/vt323-latin.woff2") format("woff2");
+}
+
+:root {
+  --font-press-start: "Press Start 2P";
+  --font-vt323: "VT323";
+  --tab-bar-height: 54px;
+}
+
+html,
+body {
+  /* No rubber-band scroll past the ends: inside an app it reads as a bug. */
+  overscroll-behavior: none;
+  background: var(--bg-darker);
+}
+
+body {
+  /* Long-pressing the TV cabinet shouldn't offer to select or copy it. */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Text the player might actually want to copy. */
+input,
+.selectable {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.app-shell {
+  min-height: 100dvh;
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: calc(var(--tab-bar-height) + env(safe-area-inset-bottom));
+}
+
+.app-main {
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 0 0.75rem;
+}
+
+.tab-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 60;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding-bottom: env(safe-area-inset-bottom);
+  background: rgba(15, 15, 26, 0.96);
+  border-top: 1px solid rgba(255, 179, 71, 0.25);
+  backdrop-filter: blur(8px);
+}
+
+.tab-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  height: var(--tab-bar-height);
+  color: #8b8b9a;
+  font-family: var(--font-press-start), cursive;
+  font-size: 8px;
+  letter-spacing: 0.04em;
+}
+
+.tab-button[aria-selected="true"] {
+  color: var(--amber);
+}
+
+.tab-button .tab-icon {
+  font-size: 17px;
+  line-height: 1;
+}
+
+/* Rows in the archive list. */
+.archive-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.7rem 0.85rem;
+  border-radius: 0.6rem;
+  background: var(--bg-dark);
+  border: 1px solid rgba(255, 179, 71, 0.14);
+  text-align: left;
+}
+
+.archive-row:active {
+  border-color: var(--amber);
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem;
+  border-radius: 0.6rem;
+  background: var(--bg-dark);
+  border: 1px solid rgba(255, 179, 71, 0.14);
+}
+
+/* A chunky, obviously-tappable switch — iOS players expect to hit a target. */
+.switch {
+  position: relative;
+  width: 52px;
+  height: 30px;
+  flex: none;
+  border-radius: 999px;
+  background: #3a3a4a;
+  transition: background 0.18s ease;
+}
+
+.switch[aria-checked="true"] {
+  background: var(--amber-dark);
+}
+
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: #e8e8f0;
+  transition: transform 0.18s ease;
+}
+
+.switch[aria-checked="true"]::after {
+  transform: translateX(22px);
+}

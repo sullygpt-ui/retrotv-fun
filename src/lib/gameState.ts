@@ -8,6 +8,41 @@
  */
 import { addDays } from "./dates";
 
+/**
+ * A durable copy of every save, kept outside the web view.
+ *
+ * iOS can purge a WKWebView's localStorage when the device runs short on space,
+ * and the native app installs over it, so the streak that drives the whole game
+ * would be one storage sweep from zero. The iOS app calls `setStorageMirror` to
+ * copy each write into UserDefaults and `seedStorage` on launch to put them
+ * back. Both are no-ops on the web, which keeps localStorage as the single
+ * source of truth here.
+ */
+type StorageMirror = (key: string, value: string) => void;
+
+let mirror: StorageMirror | null = null;
+
+export function setStorageMirror(fn: StorageMirror | null): void {
+  mirror = fn;
+}
+
+/**
+ * Restore saves from the mirror, for keys the web view has lost.
+ *
+ * Local values win: localStorage is the live copy, and the mirror can lag it by
+ * a write. Only keys that are missing entirely get filled in.
+ */
+export function seedStorage(entries: Record<string, string>): void {
+  if (typeof window === "undefined") return;
+  for (const [key, value] of Object.entries(entries)) {
+    try {
+      if (localStorage.getItem(key) === null) localStorage.setItem(key, value);
+    } catch {
+      /* storage blocked — nothing to seed into */
+    }
+  }
+}
+
 export interface GameState {
   puzzleNumber: number;
   guesses: string[];
@@ -51,11 +86,15 @@ function read<T>(key: string): T | null {
 
 function write(key: string, value: unknown): void {
   if (typeof window === "undefined") return;
+  const raw = JSON.stringify(value);
   try {
-    localStorage.setItem(key, JSON.stringify(value));
+    localStorage.setItem(key, raw);
   } catch {
     /* storage full or blocked — the game still plays, it just won't resume */
   }
+  // Outside the try above: a full web view store is exactly when the native
+  // mirror matters most.
+  mirror?.(key, raw);
 }
 
 export function getGameState(puzzleNumber: number): GameState | null {

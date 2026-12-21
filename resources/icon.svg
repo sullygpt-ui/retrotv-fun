@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+    <defs>
+      <linearGradient id="walnut" x1="0" y1="0" x2="0.4" y2="1">
+        <stop offset="0%" stop-color="#6b4320"/>
+        <stop offset="45%" stop-color="#52331a"/>
+        <stop offset="100%" stop-color="#36200c"/>
+      </linearGradient>
+      <radialGradient id="phosphor" cx="0.5" cy="0.42" r="0.78">
+        <stop offset="0%" stop-color="#ffd089"/>
+        <stop offset="55%" stop-color="#ffb347"/>
+        <stop offset="100%" stop-color="#b87400"/>
+      </radialGradient>
+      <linearGradient id="knob" x1="0" y1="0" x2="0.3" y2="1">
+        <stop offset="0%" stop-color="#d8d8e0"/>
+        <stop offset="100%" stop-color="#7a7a86"/>
+      </linearGradient>
+    </defs>
+    <rect width="1024" height="1024" fill="#0f0f1a"/>
+    
+    <g>
+      <!-- rabbit ears -->
+      <path d="M 412.0 248.4 L 290.0 77.6" stroke="#c9c9d4"
+            stroke-width="19.5" stroke-linecap="round" fill="none"/>
+      <path d="M 612.0 248.4 L 734.0 77.6" stroke="#c9c9d4"
+            stroke-width="19.5" stroke-linecap="round" fill="none"/>
+      <circle cx="290.0" cy="77.6" r="22.0" fill="#e3e3ea"/>
+      <circle cx="734.0" cy="77.6" r="22.0" fill="#e3e3ea"/>
+
+      <!-- cabinet -->
+      <rect x="102.1" y="245.9" width="819.8" height="634.4"
+            rx="65.9" fill="url(#walnut)" stroke="#2a1608" stroke-width="9.8"/>
+      <rect x="126.5" y="270.3" width="771.0" height="22.0"
+            rx="11.0" fill="#ffd9a0" opacity="0.18"/>
+
+      <!-- screen -->
+      <rect x="163.1" y="309.4" width="524.6" height="507.5"
+            rx="56.1" fill="#120d08"/>
+      <rect x="187.5" y="333.8" width="475.8" height="458.7"
+            rx="43.9" fill="url(#phosphor)"/>
+      <g opacity="0.22">
+        <rect x="187.5" y="350.8" width="475.8" height="12.2" fill="#1a1205"/>
+        <rect x="187.5" y="392.3" width="475.8" height="12.2" fill="#1a1205"/>
+        <rect x="187.5" y="433.8" width="475.8" height="12.2" fill="#1a1205"/>
+        <rect x="187.5" y="475.3" width="475.8" height="12.2" fill="#1a1205"/>
+        <rect x="187.5" y="516.8" width="475.8" height="12.2" fill="#1a1205"/>
+        <rect x="187.5" y="558.2" width="475.8" height="12.2" fill="#1a1205"/>
+        <rect x="187.5" y="599.7" width="475.8" height="12.2" fill="#1a1205"/>
+        <rect x="187.5" y="641.2" width="475.8" height="12.2" fill="#1a1205"/>
+        <rect x="187.5" y="682.7" width="475.8" height="12.2" fill="#1a1205"/>
+        <rect x="187.5" y="724.2" width="475.8" height="12.2" fill="#1a1205"/>
+        <rect x="187.5" y="765.6" width="475.8" height="12.2" fill="#1a1205"/>
+      </g>
+
+      <!-- control panel: dial, two knobs, power lamp -->
+      <circle cx="804.8" cy="421.6" r="70.8" fill="#2d1b0c"/>
+      <circle cx="804.8" cy="421.6" r="51.2" fill="url(#knob)"/>
+      <rect x="799.9" y="377.7" width="9.8" height="31.7" rx="4.9" fill="#1a1006"/>
+      <circle cx="804.8" cy="590.0" r="41.5" fill="url(#knob)"/>
+      <circle cx="804.8" cy="724.2" r="41.5" fill="url(#knob)"/>
+      <circle cx="804.8" cy="819.3" r="17.1" fill="#ff6b3d"/>
+
+      <!-- feet -->
+      <rect x="214.3" y="880.3" width="87.8" height="53.7" rx="14.6" fill="#2a1608"/>
+      <rect x="721.8" y="880.3" width="87.8" height="53.7" rx="14.6" fill="#2a1608"/>
+    </g>
+  </svg>

@@ -55,6 +55,21 @@ NEXT_PUBLIC_GA_ID=G-XXXXXXXXXX
 Put it in `.env.local` for local work and in the Vercel project (`retrotv-fun`)
 for Production and Preview. No code change is needed to switch it on.
 
+## The iPhone app
+
+`mobile/` is the iOS build: the same components and lib, wrapped by Capacitor,
+with the reveal endpoint, the share sheet and the ad tiles swapped for versions
+that work without a server. `ios/` is the generated Xcode project.
+
+```bash
+npm run app:build   # regenerate app data + build the bundle
+npm run app:sync    # ...and copy it into Xcode
+npm run app:open
+```
+
+See [mobile/README.md](mobile/README.md) for what the app adds (offline frames,
+daily reminder, durable saves) and what has to happen before a submission.
+
 ## Adding shows
 
 Shows come from TMDB. `scripts/shows.json` is the master list — it also feeds

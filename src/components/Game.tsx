@@ -5,6 +5,7 @@ import { SKIP } from "@/lib/matching";
 import { guessKey } from "@/lib/shows";
 import { sha256Hex } from "@/lib/hash";
 import type { PublicPuzzle, PuzzleAnswer } from "@/lib/puzzle-types";
+import { revealAnswer } from "@/lib/reveal";
 import {
   GameState,
   Stats,
@@ -29,9 +30,15 @@ interface GameProps {
   today: string;
   /** False for archive puzzles, which don't affect stats or streaks. */
   isDaily?: boolean;
+  /**
+   * Called when a guess resolves, for feedback the web doesn't have: the iOS
+   * app hangs haptics off this. "wrong" fires on every miss, including the one
+   * that ends the game, which also fires "lost".
+   */
+  onOutcome?: (outcome: "right" | "wrong" | "lost") => void;
 }
 
-export default function Game({ puzzle, today, isDaily = true }: GameProps) {
+export default function Game({ puzzle, today, isDaily = true, onOutcome }: GameProps) {
   const [guesses, setGuesses] = useState<string[]>([]);
   const [solved, setSolved] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -60,14 +67,9 @@ export default function Game({ puzzle, today, isDaily = true }: GameProps) {
   useEffect(() => {
     if (!gameOver || answer) return;
     let active = true;
-    fetch(`/api/reveal/${puzzle.date}`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data: PuzzleAnswer | null) => {
-        if (active && data) setAnswer(data);
-      })
-      .catch(() => {
-        /* leave the answer hidden rather than breaking the end screen */
-      });
+    revealAnswer(puzzle.date).then((data: PuzzleAnswer | null) => {
+      if (active && data) setAnswer(data);
+    });
     return () => {
       active = false;
     };
@@ -103,10 +105,14 @@ export default function Game({ puzzle, today, isDaily = true }: GameProps) {
       const nextGuesses = [...guesses, raw];
 
       if (correct) {
+        onOutcome?.("right");
         finish(nextGuesses, true);
       } else if (nextGuesses.length >= MAX_GUESSES) {
+        if (!isSkip) onOutcome?.("wrong");
+        onOutcome?.("lost");
         finish(nextGuesses, false);
       } else {
+        if (!isSkip) onOutcome?.("wrong");
         saveGameState({
           puzzleNumber: puzzle.number,
           guesses: nextGuesses,
