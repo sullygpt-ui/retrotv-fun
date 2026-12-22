@@ -42,6 +42,19 @@ npm test           # vitest
 npm run build
 ```
 
+## Analytics
+
+Vercel Analytics and Speed Insights run on every deployment. Google Analytics 4
+is wired into the root layout as well, but it only loads when a measurement ID
+is present, so local runs and previews stay out of the property:
+
+```
+NEXT_PUBLIC_GA_ID=G-XXXXXXXXXX
+```
+
+Put it in `.env.local` for local work and in the Vercel project (`retrotv-fun`)
+for Production and Preview. No code change is needed to switch it on.
+
 ## Adding shows
 
 Shows come from TMDB. `scripts/shows.json` is the master list — it also feeds
@@ -148,5 +161,5 @@ permits commercial use.
 - Next.js 16 (App Router) + React 19, TypeScript
 - Tailwind CSS 4
 - Vitest for the scheduling, matching and stats logic
-- Vercel Analytics + Speed Insights
+- Vercel Analytics + Speed Insights, Google Analytics 4 (via `NEXT_PUBLIC_GA_ID`)
 - Deployed on Vercel
