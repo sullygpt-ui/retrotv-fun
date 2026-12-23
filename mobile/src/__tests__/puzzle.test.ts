@@ -18,21 +18,23 @@ import meta from "../generated/meta.json";
 
 const today = todayUTC();
 
-/** Dates worth checking: the launch, both schedule seams, now, and far out. */
+/**
+ * Dates worth checking: the launch, the end of the first cycle and the wrap
+ * past it, the days around now, and far out. Filtered to launched days so the
+ * list still holds the day the rotation restarts, when nothing precedes today.
+ */
 const SAMPLE = [
   EPOCH,
   addDays(EPOCH, 1),
-  dateForPuzzleNumber(190),
-  dateForPuzzleNumber(191),
-  dateForPuzzleNumber(233),
-  dateForPuzzleNumber(234),
+  dateForPuzzleNumber(rotation.length),
+  dateForPuzzleNumber(rotation.length + 1),
   addDays(today, -30),
   addDays(today, -1),
   today,
   addDays(today, 1),
   addDays(today, 60),
   addDays(today, 400),
-];
+].filter((date) => date >= EPOCH);
 
 describe("app puzzle data", () => {
   it("ships one slot per show, in rotation order", () => {
@@ -100,10 +102,16 @@ describe("app puzzle data", () => {
   });
 
   it("lists the archive newest first, today excluded", () => {
-    const dates = archiveDates(today, 5);
-    expect(dates[0]).toBe(addDays(today, -1));
+    // Anchored a few days past launch, so the ordering is exercised wherever
+    // the rotation currently stands.
+    const later = addDays(EPOCH, 10);
+    const dates = archiveDates(later, 5);
+    expect(dates[0]).toBe(addDays(later, -1));
     expect(dates).toHaveLength(5);
     expect([...dates].sort().reverse()).toEqual(dates);
-    expect(dates).not.toContain(today);
+    expect(dates).not.toContain(later);
+
+    // On launch day there is nothing behind today — the archive starts empty.
+    expect(archiveDates(EPOCH, 5)).toEqual([]);
   });
 });

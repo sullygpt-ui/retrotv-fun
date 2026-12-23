@@ -35,7 +35,7 @@ SCHEDULE_FILE = ROOT / "src" / "data" / "schedule.json"
 
 FRAME_COUNT = 6
 # Must match EPOCH in src/lib/rotation.ts.
-EPOCH = date(2026, 3, 13)
+EPOCH = date(2026, 12, 23)
 
 
 def has_frames(directory: Path) -> bool:

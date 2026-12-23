@@ -15,7 +15,7 @@ Live at **[retrotv.fun](https://retrotv.fun)**.
 
 Puzzles are **derived from the date**, not read from a fixed calendar: day `N`
 since launch shows `rotation[N % rotation.length]`, so the game can never run
-out. Day 0 is `EPOCH` (2026-03-13) and is puzzle #1.
+out. Day 0 is `EPOCH` (2026-12-23) and is puzzle #1.
 
 `src/data/rotation.json` is therefore history — puzzle numbers key players'
 saved games, so its order must not be rearranged. `build_rotation.py` preserves

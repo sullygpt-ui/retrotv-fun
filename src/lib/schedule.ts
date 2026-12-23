@@ -11,7 +11,7 @@ import schedule from "../data/schedule.json";
 import { addDays, daysBetween, isISODate, todayUTC } from "./dates";
 
 /** Launch day: puzzle #1. */
-export const EPOCH = "2026-03-13";
+export const EPOCH = "2026-12-23";
 
 /**
  * How the day number maps into the pool, over time.

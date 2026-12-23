@@ -23,40 +23,39 @@ describe("scheduling", () => {
     expect(dateForPuzzleNumber(1)).toBe(EPOCH);
   });
 
-  it("preserves the original 190-day schedule", () => {
-    // Puzzle numbers key localStorage saves, so day N must keep its show.
-    expect(getPuzzle(EPOCH)?.showName).toBe("The A-Team");
-    expect(getPuzzle("2026-09-18")?.number).toBe(190);
-    expect(getPuzzle("2026-09-18")?.showName).toBe("Buck Rogers in the 25th Century");
+  it("walks the rotation straight through from index 0", () => {
+    // The restart dropped the old 190-show schedule and its seams, so day 0 is
+    // the first show in rotation.json and each day takes the next one.
+    expect(getPuzzle(EPOCH)?.showName).toBe(rotation[0].showName);
+    expect(getPuzzle(dateForPuzzleNumber(2))?.showName).toBe(rotation[1].showName);
+    expect(getPuzzle(dateForPuzzleNumber(ROTATION_LENGTH))?.showName).toBe(
+      rotation[ROTATION_LENGTH - 1].showName,
+    );
   });
 
-  it("keeps already-played days fixed when the pool grows", () => {
-    // schedule.json froze the pool at 190 through day 232, so adding shows
-    // must not reassign puzzles people have played or pages Google has indexed.
-    expect(getPuzzle(dateForPuzzleNumber(191))?.showName).toBe(getPuzzle(EPOCH)?.showName);
-    expect(getPuzzle(dateForPuzzleNumber(232))?.showName).toBe("Kung Fu");
-    expect(getPuzzle(dateForPuzzleNumber(233))?.showName).toBe("Battlestar Galactica");
-    expect(currentPoolSize(dateForPuzzleNumber(233))).toBe(190);
-
-    // The larger pool takes over from the next day.
-    expect(currentPoolSize(dateForPuzzleNumber(234))).toBe(ROTATION_LENGTH);
-    expect(ROTATION_LENGTH).toBeGreaterThan(190);
+  it("draws every day from the whole rotation", () => {
+    // schedule.json is a single segment now: no pool is frozen behind a seam.
+    // build_rotation.py adds a segment again the next time shows are appended,
+    // to keep played days fixed and debut the new batch straight away.
+    expect(currentPoolSize(EPOCH)).toBe(ROTATION_LENGTH);
+    expect(currentPoolSize(dateForPuzzleNumber(ROTATION_LENGTH))).toBe(ROTATION_LENGTH);
   });
 
-  it("debuts a newly added batch the day the pool grows", () => {
-    // Appended shows would otherwise wait out the rest of the cycle — months.
-    const debut = getPuzzle(dateForPuzzleNumber(234))!;
-    const newest = rotation.slice(190) as { showName: string }[];
-    expect(newest.length).toBeGreaterThan(0);
-    expect(debut.showName).toBe(newest[0].showName);
+  it("airs every show once before repeating any of them", () => {
+    const seen = new Set<string>();
+    for (let n = 1; n <= ROTATION_LENGTH; n += 1) {
+      seen.add(getPuzzle(dateForPuzzleNumber(n))!.showSlug);
+    }
+    expect(seen.size).toBe(ROTATION_LENGTH);
+
+    // The cycle is exactly as long as the rotation, so the day after it ends
+    // comes back to the start.
+    expect(getPuzzle(dateForPuzzleNumber(ROTATION_LENGTH + 1))?.showName).toBe(
+      rotation[0].showName,
+    );
   });
 
   it("never runs out of puzzles", () => {
-    // The day after the original schedule ended used to fall back to puzzle #1.
-    const wrapDate = dateForPuzzleNumber(191);
-    expect(getPuzzle(wrapDate)?.number).toBe(191);
-    expect(getPuzzle(wrapDate)?.showName).toBe(getPuzzle(EPOCH)?.showName);
-
     const farFuture = addDays(EPOCH, 10_000);
     expect(getPuzzle(farFuture)?.number).toBe(10_001);
     expect(getPuzzle(farFuture)?.frames).toHaveLength(6);
@@ -115,13 +114,18 @@ describe("scheduling", () => {
   it("only calls a puzzle settled once the day is over", () => {
     // Archive pages print their answer. Today's must never be one of them —
     // the daily puzzle is where streaks are at stake.
-    const today = todayUTC();
-    expect(isSettledPuzzleDate(today)).toBe(false);
-    expect(isSettledPuzzleDate(addDays(today, 1))).toBe(false);
-    expect(isSettledPuzzleDate(addDays(today, -1))).toBe(true);
-    expect(isSettledPuzzleDate(EPOCH)).toBe(true);
-    expect(isSettledPuzzleDate(addDays(EPOCH, -1))).toBe(false);
-    expect(isSettledPuzzleDate("not-a-date")).toBe(false);
+    // Pinned to a day well into the run, so the rule is checked the same way
+    // on the day the rotation restarts as it is a year later.
+    const later = addDays(EPOCH, 10);
+    expect(isSettledPuzzleDate(later, later)).toBe(false);
+    expect(isSettledPuzzleDate(addDays(later, 1), later)).toBe(false);
+    expect(isSettledPuzzleDate(addDays(later, -1), later)).toBe(true);
+    expect(isSettledPuzzleDate(EPOCH, later)).toBe(true);
+    expect(isSettledPuzzleDate(addDays(EPOCH, -1), later)).toBe(false);
+    expect(isSettledPuzzleDate("not-a-date", later)).toBe(false);
+
+    // And against the real clock, wherever that falls: today is never settled.
+    expect(isSettledPuzzleDate(todayUTC())).toBe(false);
 
     // pastDates() is what the sitemap lists, so it must agree.
     for (const date of pastDates(5)) expect(isSettledPuzzleDate(date)).toBe(true);
