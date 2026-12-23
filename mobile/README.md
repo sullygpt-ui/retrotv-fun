@@ -45,10 +45,33 @@ Xcode is the one thing this repo can't do for you.
    team. The bundle id is `fun.retrotv.app`.
 5. Run on a simulator or a connected phone.
 
-CocoaPods is already installed and `ios/App/Podfile.lock` is committed. Until
-Xcode is installed, `cap sync` will fail on its `pod install` step (CocoaPods
-shells out to `xcodebuild`); `npx cap copy ios` copies the web assets without
-it.
+CocoaPods is already installed and `ios/App/Podfile.lock` is committed. Without
+Xcode, `cap sync` fails on its `pod install` step (CocoaPods shells out to
+`xcodebuild`); `npx cap copy ios` copies the web assets without it.
+
+Built and run on the iPhone 17 simulator (iOS 27.3, Xcode 27.3) on 2026-12-22.
+
+### Two patches to Capacitor's generated project
+
+Capacitor 7.6.11 still generates a project that a current Xcode refuses to
+build or run. Both fixes live in `ios/`, which is committed, so they survive
+`cap sync` — but `cap add ios` would regenerate the project without them, and a
+Capacitor upgrade may reintroduce either.
+
+**The UIScene lifecycle.** iOS 26 and later terminate an app that was built
+against their SDK and has no `UIApplicationSceneManifest`; it dies in about a
+second, before any of our code runs, with `EXC_BREAKPOINT` inside
+`_UIApplicationEvaluateRuntimeIssueForNoSceneLifecycleAdoption`. Capacitor's
+template predates scenes, so `ios/App/App/SceneDelegate.swift` supplies the
+missing half and `Info.plist` gained the manifest. Delete both if Capacitor's
+own template adopts scenes later.
+
+**The deployment target.** Capacitor pins pods to iOS 14; Xcode 16 and later
+refuse anything below iOS 15. `Podfile` now sets `IOS_DEPLOYMENT_TARGET` to
+16.0 and a `post_install` hook holds every pod there, because Capacitor's own
+`assertDeploymentTarget` only ever raises a pod to 14. iOS 16 is the floor the
+web bundle already assumes — `mobile/vite.config.ts` compiles for `safari16` —
+so lowering it would ship JavaScript the OS can't parse.
 
 ## What the app does that the site can't
 
